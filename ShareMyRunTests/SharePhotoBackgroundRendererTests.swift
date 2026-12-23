@@ -6,12 +6,35 @@
 //
 
 import CoreGraphics
+import SwiftUI
 import Testing
 import UIKit
 @testable import ShareMyRun
 
 @Suite("Share Photo Background Renderer Tests")
 struct SharePhotoBackgroundRendererTests {
+
+    @Test("Preview background center crops instead of stretching")
+    @MainActor
+    func previewBackgroundCenterCropsInsteadOfStretching() throws {
+        let photo = makePhoto(
+            size: CGSize(width: 400, height: 200),
+            bands: [
+                (CGRect(x: 0, y: 0, width: 100, height: 200), UIColor.red),
+                (CGRect(x: 100, y: 0, width: 200, height: 200), UIColor.green),
+                (CGRect(x: 300, y: 0, width: 100, height: 200), UIColor.blue),
+            ]
+        )
+
+        let renderer = ImageRenderer(
+            content: PhotoBackgroundView(photo: photo).frame(width: 200, height: 200)
+        )
+        let rendered = try #require(renderer.uiImage)
+
+        #expect(rendered.size == CGSize(width: 200, height: 200))
+        #expect(rendered.isApproximatelyColor(.green, at: CGPoint(x: 0.1, y: 0.5)))
+        #expect(rendered.isApproximatelyColor(.green, at: CGPoint(x: 0.9, y: 0.5)))
+    }
 
     @Test("Landscape photos are center cropped into square output")
     func landscapePhotosAreCenterCroppedIntoSquareOutput() {
