@@ -261,9 +261,7 @@ private struct PreviewContent: View {
             }
         case .lastPhoto:
             if let photo = viewModel.lastPhotoPreview {
-                Image(uiImage: photo)
-                    .resizable()
-                    .scaledToFill()
+                PhotoBackgroundView(photo: photo)
             } else {
                 ZStack {
                     Color.gray.opacity(0.3)
@@ -279,9 +277,7 @@ private struct PreviewContent: View {
             }
         case .selectedPhoto:
             if let photo = viewModel.selectedPhoto {
-                Image(uiImage: photo)
-                    .resizable()
-                    .scaledToFill()
+                PhotoBackgroundView(photo: photo)
             } else {
                 ZStack {
                     Color.gray.opacity(0.3)
@@ -475,6 +471,21 @@ private struct PreviewContent: View {
                 x: 0,
                 y: metrics.shadowOffset
             )
+    }
+}
+
+struct PhotoBackgroundView: View {
+    let photo: UIImage
+
+    var body: some View {
+        // Overlay keeps the oversized fill image from expanding the layout.
+        Color.clear
+            .overlay {
+                Image(uiImage: photo)
+                    .resizable()
+                    .scaledToFill()
+            }
+            .clipped()
     }
 }
 
